@@ -95,51 +95,77 @@ Files:
 
 ```text
 LeadAnalytics.Api/Dockerfile.production   Node build + .NET API + wwwroot
-render.yaml                               Render Docker service blueprint
 render.env.example                        production environment reference
 render.env                                local production secrets (ignored)
+render.yaml                                optional Blueprint reference, not used by manual setup
 ```
 
 `render.env.example` is committed; `render.env` is ignored by Git and Docker. Render does **not**
-read `render.env` automatically — copy the values into the Render Dashboard or Blueprint.
+read `render.env` automatically; copy the values into the Render service environment variables.
 
 ### 1. Neon PostgreSQL
 
-Create a free Neon database and copy its pooled connection string. Use a key/value Npgsql string:
+Create a dedicated free Neon project/database for this application. Do not reuse another project's
+database or owner. Copy the connection string in key/value form:
 
 ```text
 Host=...;Port=5432;Database=...;Username=...;Password=...;SSL Mode=Require
 ```
 
-### 2. Render service
+### 2. Render Web Service
 
-Create a Render Blueprint from the GitHub repository. `render.yaml` defines one free Docker web
-service using `LeadAnalytics.Api/Dockerfile.production`.
+Create a manual Render **Web Service**; the Blueprint path is optional and not required for this
+deployment.
 
-Set these secret values in Render (see `render.env.example`):
+Use:
 
-- `ConnectionStrings__Postgres` — Neon
+| Field | Value |
+| --- | --- |
+| Name | `leadanalytics` |
+| Region | Frankfurt |
+| Branch | `main` |
+| Root Directory | leave empty |
+| Runtime | Docker |
+| Dockerfile Path | `LeadAnalytics.Api/Dockerfile.production` |
+| Docker Context Directory | repository root |
+| Health Check Path | `/health` |
+| Instance Type | Free |
+| Auto-Deploy | Yes |
+
+Set these production environment variables in Render:
+
+- `ASPNETCORE_ENVIRONMENT=Production`
+- `ASPNETCORE_HTTP_PORTS=10000`
+- `ConnectionStrings__Postgres` — the dedicated Neon database
 - `Admin__Username` / `Admin__Password`
 - `Bitrix24__WebhookUrl` — inbound REST base URL
 - `Bitrix24__OutboundToken`
 - `Bitrix24__PortalUrl`
+- `Bitrix24__Enabled=true`
+- `Bitrix24__SyncIntervalMinutes=5`
+- `Analytics__TimeZone=Africa/Cairo`
+- `Frontend__ServeStaticFiles=true`
 
-Non-secret production values are already in `render.yaml`, including
-`Frontend__ServeStaticFiles=true`.
+Do not set `Frontend__AllowedOrigins__0`; the frontend and API are same-origin.
+
+Do not create a Render Postgres database for this service.
 
 ### 3. Verify and connect Bitrix
 
-After deploy:
+After deploy, open the Render-generated service URL and verify:
 
 ```text
-https://<service>.onrender.com/health
-https://<service>.onrender.com/
+/health
+/
+/leads
 ```
 
-Create/replace the Bitrix outbound webhook with:
+The rest of the application is reachable from the same origin.
+
+Create or replace the Bitrix outbound webhook using the Render service URL followed by:
 
 ```text
-https://<service>.onrender.com/api/v1/integrations/bitrix24/webhook
+/api/v1/integrations/bitrix24/webhook
 ```
 
 Copy the new outbound application token into Render and redeploy if needed.
@@ -273,7 +299,7 @@ Timestamps are stored in UTC. Calendar boundaries (Today, This month, etc.) are 
 - Login is rate-limited per IP (default 5 attempts/minute; configurable).
 - The inbound webhook URL is a secret and is never sent to the browser.
 - Outbound webhooks are verified against the configured application token.
-- Manual sync requires a separate integration key; the admin “Sync now” action uses the admin cookie.
+- Admin sync uses the admin cookie; only the Bitrix webhook uses the application token.
 - Never commit `.env` or `render.env`. They are ignored by Git and Docker; use `.env.example` and
   `render.env.example` as templates. Rotate any secret that is ever exposed.
 
@@ -349,5 +375,5 @@ See [DECISIONS.md](DECISIONS.md) for the longer rationale. The short version:
 
 Backend/API and the React dashboard are implemented and verified end-to-end against the real
 Bitrix24 portal. The local demo has 10 fictional `LA Demo` leads assigned to the admin only.
-The monorepo production image and Render blueprint are ready and verified locally. The live Render
-deployment, final outbound webhook URL, and submission package remain.
+The monorepo production image and manual Render Web Service configuration are ready and verified
+locally. The live Render deployment, final outbound webhook URL, and submission package remain.
