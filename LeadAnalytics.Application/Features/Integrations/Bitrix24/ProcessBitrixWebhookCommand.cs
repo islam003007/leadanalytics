@@ -49,6 +49,11 @@ internal class ProcessBitrixWebhookCommandHandler(
             return Result.Failure(IntegrationErrors.InvalidWebhookToken());
         }
 
+        logger.LogInformation(
+            "Bitrix24 webhook accepted. Event={EventType}, LeadId={BitrixId}",
+            parsed.Value.Type,
+            parsed.Value.BitrixId);
+
         return await leadWebhookHandler.HandleAsync(
             new ProcessLeadWebhookCommand(parsed.Value.Type, parsed.Value.BitrixId),
             cancellationToken);
