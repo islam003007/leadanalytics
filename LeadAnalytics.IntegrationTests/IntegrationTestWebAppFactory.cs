@@ -23,7 +23,6 @@ public sealed class IntegrationTestWebAppFactory : WebApplicationFactory<Program
     public StubBitrix24Client Bitrix24 { get; } = new();
     public const string AdminUsername = "admin";
     public const string AdminPassword = "TestPassword123!";
-    public const string IntegrationApiKey = "test-integration-key";
     public const string OutboundWebhookToken = "test-outbound-token";
 
     public async ValueTask InitializeAsync()
@@ -38,7 +37,6 @@ public sealed class IntegrationTestWebAppFactory : WebApplicationFactory<Program
         builder.UseSetting("ConnectionStrings:Postgres", _database.GetConnectionString());
         builder.UseSetting("Admin:Username", AdminUsername);
         builder.UseSetting("Admin:Password", AdminPassword);
-        builder.UseSetting("Integration:ApiKey", IntegrationApiKey);
         builder.UseSetting("Analytics:TimeZone", "Africa/Cairo");
         builder.UseSetting("Frontend:AllowedOrigins:0", "http://localhost:5173");
         builder.UseSetting("RateLimit:LoginPermitLimit", "1000");

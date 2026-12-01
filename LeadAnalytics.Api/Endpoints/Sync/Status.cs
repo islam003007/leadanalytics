@@ -3,16 +3,16 @@ using LeadAnalytics.Application.Abstractions.Messaging;
 using LeadAnalytics.Application.Features.Integrations.Bitrix24;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace LeadAnalytics.Api.Endpoints.Integrations;
+namespace LeadAnalytics.Api.Endpoints.Sync;
 
 internal class Status : IEndpoint
 {
-    public Feature Feature => Feature.Integrations;
+    public Feature Feature => Feature.Sync;
     public EndpointArea Area => EndpointArea.Standard;
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("/integrations/bitrix24/status", async Task<Results<Ok<GetSyncStatusResponse>, ProblemHttpResult>>(
+        app.MapGet("/sync/status", async Task<Results<Ok<GetSyncStatusResponse>, ProblemHttpResult>>(
             IQueryHandler<GetSyncStatusQuery, GetSyncStatusResponse> handler,
             CancellationToken cancellationToken) =>
         {

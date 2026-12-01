@@ -1,4 +1,3 @@
-using LeadAnalytics.Api.Authentication;
 using LeadAnalytics.Api.Constants;
 using LeadAnalytics.Api.Extensions;
 using LeadAnalytics.Application.Abstractions.Messaging;
@@ -24,19 +23,13 @@ internal class Login : IEndpoint
         app.MapPost("/auth/login", async Task<Results<Ok<LoginResponse>, ProblemHttpResult>>(
             [FromBody] Request request,
             ICommandHandler<LoginCommand, LoginResponse> handler,
-            IAdminSessionService sessionService,
-            HttpContext httpContext,
             CancellationToken cancellationToken) =>
         {
             var result = await handler.HandleAsync(
                 new LoginCommand(request.Username, request.Password),
                 cancellationToken);
 
-            if (!result.IsSuccess)
-                return CustomResults.Problem(result);
-
-            await sessionService.SignInAsync(httpContext, result.Value.Username, cancellationToken);
-            return TypedResults.Ok(result.Value);
+            return result.Match(TypedResults.Ok, CustomResults.Problem);
         }).RequireRateLimiting(AuthConstants.LoginRateLimitPolicy);
     }
 }

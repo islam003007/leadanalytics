@@ -25,13 +25,57 @@ public class BitrixIntegrationTests : IntegrationTestBase
     }
 
     [Fact]
-    public async Task Webhook_RejectsInvalidToken()
+    public async Task Webhook_IgnoresInvalidToken()
     {
         Factory.Bitrix24.Add(CreateBitrixLead(502, "Rejected Lead"));
 
         var response = await PostWebhookAsync("ONCRMLEADADD", 502, "wrong-token");
 
-        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var leads = await QueryDbAsync(db => Task.FromResult(db.Leads.ToList()));
+        leads.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Webhook_IgnoresMalformedPayload()
+    {
+        var content = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["event"] = "ONCRMLEADADD"
+        });
+
+        var response = await Client.PostAsync("/api/v1/integrations/bitrix24/webhook", content);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var leads = await QueryDbAsync(db => Task.FromResult(db.Leads.ToList()));
+        leads.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Webhook_IgnoresUnsupportedEvent()
+    {
+        var response = await PostWebhookAsync(
+            "ONCRMDEALADD",
+            506,
+            IntegrationTestWebAppFactory.OutboundWebhookToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var leads = await QueryDbAsync(db => Task.FromResult(db.Leads.ToList()));
+        leads.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Webhook_IgnoresOversizedPayload()
+    {
+        using var content = new ByteArrayContent(new byte[64_001]);
+        content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(
+            "application/x-www-form-urlencoded");
+
+        var response = await Client.PostAsync("/api/v1/integrations/bitrix24/webhook", content);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var leads = await QueryDbAsync(db => Task.FromResult(db.Leads.ToList()));
+        leads.Should().BeEmpty();
     }
 
     [Fact]
@@ -50,13 +94,11 @@ public class BitrixIntegrationTests : IntegrationTestBase
     [Fact]
     public async Task Sync_FetchesLeadsAndUpdatesState()
     {
+        await LoginAsync();
         Factory.Bitrix24.Add(CreateBitrixLead(601, "Sync Lead 1"));
         Factory.Bitrix24.Add(CreateBitrixLead(602, "Sync Lead 2"));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/integrations/bitrix24/sync?mode=Full");
-        request.Headers.Add("X-Integration-Key", IntegrationTestWebAppFactory.IntegrationApiKey);
-
-        var response = await Client.SendAsync(request);
+        var response = await Client.PostAsync("/api/v1/sync?mode=Full", null);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
 
         var body = await response.Content.ReadFromJsonAsync<SyncResponse>();
@@ -111,13 +153,11 @@ public class BitrixIntegrationTests : IntegrationTestBase
     [Fact]
     public async Task Sync_FullReconciliationSoftDeletesMissingLeads()
     {
+        await LoginAsync();
         await SeedLeadAsync(CreateLead(999, "Stale Local Lead"));
         Factory.Bitrix24.Add(CreateBitrixLead(701, "Current Lead"));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/integrations/bitrix24/sync?mode=Full");
-        request.Headers.Add("X-Integration-Key", IntegrationTestWebAppFactory.IntegrationApiKey);
-
-        (await Client.SendAsync(request)).EnsureSuccessStatusCode();
+        (await Client.PostAsync("/api/v1/sync?mode=Full", null)).EnsureSuccessStatusCode();
 
         var stale = await QueryDbAsync(db => Task.FromResult(db.Leads.Single(x => x.BitrixId == 999)));
         stale.IsDeleted.Should().BeTrue();
@@ -126,19 +166,16 @@ public class BitrixIntegrationTests : IntegrationTestBase
     [Fact]
     public async Task Sync_AfterFull_RunsIncremental()
     {
+        await LoginAsync();
         var lead = CreateBitrixLead(801, "Incremental Lead") with
         {
             UpdatedAtUtc = DateTime.UtcNow.AddMinutes(-10)
         };
         Factory.Bitrix24.Add(lead);
 
-        var fullRequest = new HttpRequestMessage(HttpMethod.Post, "/api/v1/integrations/bitrix24/sync?mode=Full");
-        fullRequest.Headers.Add("X-Integration-Key", IntegrationTestWebAppFactory.IntegrationApiKey);
-        (await Client.SendAsync(fullRequest)).EnsureSuccessStatusCode();
+        (await Client.PostAsync("/api/v1/sync?mode=Full", null)).EnsureSuccessStatusCode();
 
-        var incrementalRequest = new HttpRequestMessage(HttpMethod.Post, "/api/v1/integrations/bitrix24/sync?mode=Incremental");
-        incrementalRequest.Headers.Add("X-Integration-Key", IntegrationTestWebAppFactory.IntegrationApiKey);
-        var response = await Client.SendAsync(incrementalRequest);
+        var response = await Client.PostAsync("/api/v1/sync?mode=Incremental", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<SyncResponse>();
@@ -149,12 +186,10 @@ public class BitrixIntegrationTests : IntegrationTestBase
     [Fact]
     public async Task Sync_UnexpectedException_ReturnsServerErrorAndRecordsFailure()
     {
+        await LoginAsync();
         Factory.Bitrix24.ThrowOnGetLeads = new InvalidOperationException("boom");
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/integrations/bitrix24/sync?mode=Incremental");
-        request.Headers.Add("X-Integration-Key", IntegrationTestWebAppFactory.IntegrationApiKey);
-
-        var response = await Client.SendAsync(request);
+        var response = await Client.PostAsync("/api/v1/sync?mode=Incremental", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
 
@@ -166,37 +201,28 @@ public class BitrixIntegrationTests : IntegrationTestBase
     [Fact]
     public async Task Sync_InvalidMode_ReturnsBadRequest()
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/integrations/bitrix24/sync?mode=Sideways");
-        request.Headers.Add("X-Integration-Key", IntegrationTestWebAppFactory.IntegrationApiKey);
+        await LoginAsync();
 
-        var response = await Client.SendAsync(request);
+        var response = await Client.PostAsync("/api/v1/sync?mode=Sideways", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
     [Fact]
-    public async Task Sync_RequiresIntegrationKey()
+    public async Task Sync_RequiresLogin()
     {
-        var response = await Client.PostAsync("/api/v1/integrations/bitrix24/sync?mode=Full", null);
-
-        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-    }
-
-    [Fact]
-    public async Task SyncNow_RequiresLogin()
-    {
-        var response = await Client.PostAsync("/api/v1/integrations/bitrix24/sync-now", null);
+        var response = await Client.PostAsync("/api/v1/sync?mode=Full", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
     [Fact]
-    public async Task SyncNow_RunsIncrementalSyncForAuthenticatedAdmin()
+    public async Task Sync_RunsIncrementalSyncForAuthenticatedAdmin()
     {
-        Factory.Bitrix24.Add(CreateBitrixLead(901, "Admin Sync Lead"));
         await LoginAsync();
+        Factory.Bitrix24.Add(CreateBitrixLead(901, "Admin Sync Lead"));
 
-        var response = await Client.PostAsync("/api/v1/integrations/bitrix24/sync-now", null);
+        var response = await Client.PostAsync("/api/v1/sync", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<SyncResponse>();
@@ -210,11 +236,11 @@ public class BitrixIntegrationTests : IntegrationTestBase
     [Fact]
     public async Task Status_RequiresLogin()
     {
-        var unauth = await Client.GetAsync("/api/v1/integrations/bitrix24/status");
+        var unauth = await Client.GetAsync("/api/v1/sync/status");
         unauth.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
 
         await LoginAsync();
-        var auth = await Client.GetAsync("/api/v1/integrations/bitrix24/status");
+        var auth = await Client.GetAsync("/api/v1/sync/status");
         auth.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 

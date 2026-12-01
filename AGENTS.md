@@ -8,7 +8,7 @@ Bitrix24 lead analytics assessment. This repository contains the **backend/API**
 - Backend: working end-to-end against the real `.ae` Bitrix24 trial portal (REST 3.0 after enabling Classic CRM).
 - Sync: full import, incremental polling, manual sync, webhook endpoint, soft deletes.
 - Auth: single-admin cookie login; all dashboard reads require authentication.
-- Tests: 37 unit + 31 integration tests passing.
+- Tests: 37 unit + 33 integration tests passing.
 - Frontend: React/Vite dashboard implemented; 66 Vitest/RTL tests and 12 Playwright E2E tests pass; lint and production build pass.
 - Production: `Dockerfile.production` builds the SPA into the API image; `render.yaml` + `render.env.example` are ready for Render/Neon.
 - Demo data: 10 fictional `LA Demo ...` leads exist in the trial portal, assigned to the admin only.
@@ -94,11 +94,11 @@ Integration tests use Testcontainers PostgreSQL, so Docker Desktop + WSL integra
 
 - Base route: `/api/v1`.
 - Cookie auth: `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`.
-- Login/logout cookie work lives in `IAdminSessionService`; there is no `LogoutCommand`.
-- Protected: leads, dashboard, filter options, sync status.
+- Login/logout cookie work lives in `IAdminAuthService` (Application abstraction, Infrastructure implementation); `LoginCommand` and `LogoutCommand` call it.
+- Protected: leads, dashboard, filter options, `GET /sync/status`, `POST /sync`.
 - Public: `/health`, `/auth/login`, Bitrix webhook.
-- External/manual sync uses `X-Integration-Key` via `IntegrationApiKeyFilter`; the admin “Sync now” endpoint (`/integrations/bitrix24/sync-now`) uses the cookie and `SyncLeadsCommand` directly.
-- Bitrix webhook payload/token validation lives in `ProcessBitrixWebhookCommand`, not the endpoint.
+- The Bitrix webhook is the only Bitrix-facing route; `GET /sync/status` and `POST /sync?mode=...` are admin-cookie routes.
+- Bitrix webhook payload/token validation lives in `ProcessBitrixWebhookCommand`. Invalid, unsupported, oversized, or token-mismatch webhook calls are logged and acknowledged with 200; processing failures return 500 so Bitrix can retry.
 - Login is rate-limited per IP (`RateLimit:LoginPermitLimit`, default 5/minute).
 - Dashboard period values are exact enum names: `Today`, `Last7Days`, `Last30Days`, `ThisMonth`, `LastMonth`, `Custom`.
 - Cookie auth assumes the frontend is same-site (Vite proxy locally, reverse proxy in production). Cross-site hosting needs `SameSite=None; Secure` plus credentialed CORS.

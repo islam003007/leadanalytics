@@ -12,7 +12,8 @@ public enum Feature
     Auth,
     Leads,
     Dashboard,
-    Integrations
+    Integrations,
+    Sync
 }
 
 public enum EndpointArea

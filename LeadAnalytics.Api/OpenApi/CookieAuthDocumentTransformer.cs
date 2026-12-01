@@ -1,4 +1,4 @@
-using LeadAnalytics.Api.Constants;
+using LeadAnalytics.Application.Constants;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
@@ -20,7 +20,7 @@ internal sealed class CookieAuthDocumentTransformer : IOpenApiDocumentTransforme
         {
             Type = SecuritySchemeType.ApiKey,
             In = ParameterLocation.Cookie,
-            Name = AuthConstants.CookieName,
+            Name = AdminAuthConstants.CookieName,
             Description = "Sign in first (POST /api/v1/auth/login); the browser sends the cookie automatically."
         };
 

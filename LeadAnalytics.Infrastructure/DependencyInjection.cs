@@ -31,11 +31,6 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        services.AddOptions<IntegrationOptions>()
-            .Bind(configuration.GetSection(IntegrationOptions.SectionName))
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
-
         services.AddSingleton<IValidateOptions<AnalyticsOptions>, AnalyticsOptionsValidator>();
         services.AddOptions<AnalyticsOptions>()
             .Bind(configuration.GetSection(AnalyticsOptions.SectionName))
@@ -49,7 +44,7 @@ public static class DependencyInjection
             .ValidateOnStart();
 
         services.AddHttpContextAccessor();
-        services.AddScoped<IAdminAuthenticator, AdminAuthenticator>();
+        services.AddScoped<IAdminAuthService, AdminAuthService>();
         services.AddScoped<IUserContext, HttpUserContext>();
 
         services.AddSingleton<Bitrix24RateLimiter>();

@@ -15,7 +15,6 @@ services:
       Bitrix24__SyncIntervalMinutes: ${BITRIX24_SYNC_INTERVAL_MINUTES}
       Admin__Username: ${ADMIN_USERNAME}
       Admin__Password: ${ADMIN_PASSWORD}
-      Integration__ApiKey: ${INTEGRATION_API_KEY}
       Analytics__TimeZone: ${ANALYTICS_TIMEZONE}
       Frontend__AllowedOrigins__0: ${FRONTEND_ALLOWED_ORIGINS}
       Serilog__WriteTo__1__Name: Seq

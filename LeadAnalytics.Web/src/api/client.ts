@@ -104,11 +104,11 @@ export const api = {
   },
 
   syncStatus() {
-    return request<SyncStatus>('/integrations/bitrix24/status')
+    return request<SyncStatus>('/sync/status')
   },
 
   syncNow() {
-    return request<SyncLeadsResponse>('/integrations/bitrix24/sync-now', {
+    return request<SyncLeadsResponse>('/sync', {
       method: 'POST',
     })
   },

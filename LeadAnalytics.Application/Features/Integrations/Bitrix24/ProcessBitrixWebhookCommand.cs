@@ -22,17 +22,27 @@ internal class ProcessBitrixWebhookCommandHandler(
         CancellationToken cancellationToken)
     {
         if (!options.Value.WebhookEnabled)
+        {
+            logger.LogWarning(
+                "Bitrix24 webhook received while the integration is disabled. Ignoring.");
             return Result.Failure(IntegrationErrors.NotConfigured());
+        }
 
         var parsed = BitrixWebhookParser.Parse(command.Payload);
 
         if (!parsed.IsSuccess)
+        {
+            logger.LogWarning(
+                "Bitrix24 webhook payload was ignored: {Code} {Description}",
+                parsed.Error.Code,
+                parsed.Error.Description);
             return Result.Failure(parsed.Error);
+        }
 
         if (!SecretComparer.FixedTimeEquals(options.Value.OutboundToken, parsed.Value.ApplicationToken))
         {
-            logger.LogWarning(
-                "Bitrix webhook token mismatch. Expected={ExpectedFingerprint} ({ExpectedLength}), Provided={ProvidedFingerprint} ({ProvidedLength})",
+            logger.LogError(
+                "Bitrix24 webhook token mismatch. Expected={ExpectedFingerprint} ({ExpectedLength}), Provided={ProvidedFingerprint} ({ProvidedLength})",
                 SecretComparer.Fingerprint(options.Value.OutboundToken),
                 options.Value.OutboundToken.Length,
                 SecretComparer.Fingerprint(parsed.Value.ApplicationToken),

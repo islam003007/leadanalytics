@@ -88,13 +88,16 @@ The brief does not require a user system, but the dashboard exposes personal lea
 admin account from environment variables, cookie authentication, and per-IP login rate limiting
 provide a reasonable protection boundary without adding ASP.NET Core Identity and a user database.
 
-Cookie sign-in and sign-out live in a small `IAdminSessionService`; there is no `LogoutCommand` that
-does nothing. The service owns the claims, cookie scheme, and expiry. There is no role claim because
-no endpoint uses role-based authorization.
+Cookie sign-in and sign-out live in `IAdminAuthService`: an Application abstraction with an
+Infrastructure implementation. `LoginCommand` and `LogoutCommand` call it, so the API endpoints
+remain thin and consistent. The service owns credential validation, the claims, cookie scheme, and
+expiry. There is no role claim because no endpoint uses role-based authorization.
 
-The webhook and manual sync endpoints are intentionally exempt from the cookie: they use their own
-shared secrets (`auth[application_token]` and `X-Integration-Key`, the latter via an endpoint
-filter). For a production system the admin password should be hashed or replaced with Identity/SSO.
+The Bitrix webhook is the only Bitrix-facing endpoint; it uses the outbound application token. Admin
+sync is cookie-authenticated at `GET /sync/status` and `POST /sync?mode=...`. The separate
+integration API key and external sync endpoint were removed because polling and the admin sync action
+cover the application's needs. For a production system the admin password should be hashed or
+replaced with Identity/SSO.
 
 ## 10. Integration tests use real PostgreSQL, not mocks for persistence
 
@@ -124,7 +127,7 @@ React Router. It is kept as a separate app under `LeadAnalytics.Web/` rather tha
 
 Frontend behavior is covered by 66 Vitest + React Testing Library tests with enforced coverage
 thresholds, plus a committed 12-test Playwright E2E suite. The E2E suite runs against the local
-Docker API with demo data and covers login/logout, dashboard periods and charts, admin sync-now,
+Docker API with demo data and covers login/logout, dashboard periods and charts, admin sync,
 lead search/filter/sorting/pagination, refresh, details, and the mobile layout.
 
 Production stays in the same monorepo but uses a separate `Dockerfile.production`; the React build

@@ -7,11 +7,8 @@ namespace LeadAnalytics.Application.Features.Integrations.Bitrix24.Common;
 public class Bitrix24Options
 {
     public const string SectionName = "Bitrix24";
-
     public bool Enabled { get; set; } = true;
-
     public string WebhookUrl { get; set; } = string.Empty;
-
     public string OutboundToken { get; set; } = string.Empty;
     public string PortalUrl { get; set; } = string.Empty;
     public BitrixApiVersion ApiVersion { get; set; } = BitrixApiVersion.V3;

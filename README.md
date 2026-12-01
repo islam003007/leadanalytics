@@ -48,7 +48,7 @@ Requirements:
 
 ```bash
 cp .env.example .env
-# Fill DB_PASSWORD, ADMIN_PASSWORD, INTEGRATION_API_KEY, BITRIX24_WEBHOOK_URL, etc.
+# Fill DB_PASSWORD, ADMIN_PASSWORD, BITRIX24_WEBHOOK_URL, etc.
 # Any value containing '$' must be single-quoted in .env.
 
 docker compose up --build
@@ -120,7 +120,6 @@ Set these secret values in Render (see `render.env.example`):
 
 - `ConnectionStrings__Postgres` — Neon
 - `Admin__Username` / `Admin__Password`
-- `Integration__ApiKey`
 - `Bitrix24__WebhookUrl` — inbound REST base URL
 - `Bitrix24__OutboundToken`
 - `Bitrix24__PortalUrl`
@@ -163,7 +162,6 @@ The local Compose stack and Vite workflow remain unchanged.
 | --- | --- |
 | `ConnectionStrings__Postgres` | PostgreSQL connection string (Compose supplies it) |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Dashboard login |
-| `INTEGRATION_API_KEY` | Protects manual sync (`X-Integration-Key`) |
 | `ANALYTICS_TIMEZONE` | Business timezone for date filters (default `Africa/Cairo`) |
 | `BITRIX24_ENABLED` | Enables Bitrix24 integration |
 | `BITRIX24_WEBHOOK_URL` | **Base** inbound webhook URL, ending `/rest/1/<token>/` |
@@ -200,11 +198,15 @@ The payload is form-encoded and contains only the lead ID. The handler verifies
 If no outbound webhook is configured, the background polling job still keeps data current. The
 webhook is an enhancement, not a requirement for correctness.
 
+Malformed, oversized, unsupported, or token-mismatch webhook requests are logged and acknowledged
+with `200` so Bitrix does not retry them indefinitely. Processing failures return `500`; polling is
+the recovery path.
+
 ### Synchronization rules
 
 - Initial startup with an empty database runs a full import.
 - After that, a background job polls `crm.lead.list` with a `>DATE_MODIFY` watermark every 5 minutes.
-- Manual recovery: `POST /api/v1/integrations/bitrix24/sync?mode=Incremental|Full` with `X-Integration-Key`.
+- Manual recovery: admin `POST /api/v1/sync?mode=Incremental|Full` with the admin cookie.
 - `BitrixId` is unique; retries/duplicate webhooks cannot create duplicates.
 - Out-of-order records never overwrite newer data (compared by Bitrix `DATE_MODIFY`).
 - Full sync soft-deletes local leads that no longer exist in Bitrix.
@@ -229,9 +231,8 @@ now Classic CRM, and the client defaults to `V3`. Classic v2 remains available w
 | `GET` | `/api/v1/leads/filter-options` | cookie | Status/source/assignee dropdown values |
 | `GET` | `/api/v1/dashboard` | cookie | Totals, breakdowns, and trend |
 | `POST` | `/api/v1/integrations/bitrix24/webhook` | application token | Bitrix24 outbound events |
-| `POST` | `/api/v1/integrations/bitrix24/sync` | `X-Integration-Key` | External/manual sync |
-| `POST` | `/api/v1/integrations/bitrix24/sync-now` | cookie | Admin “Sync now” action |
-| `GET` | `/api/v1/integrations/bitrix24/status` | cookie | Last sync state and stored lead count |
+| `POST` | `/api/v1/sync` | cookie | Admin sync; optional `mode=Incremental\|Full` |
+| `GET` | `/api/v1/sync/status` | cookie | Last sync state and stored lead count |
 | `GET` | `/health` | public | PostgreSQL health |
 
 ### Leads query
@@ -302,12 +303,12 @@ npm run build
   sorting, pagination, details), dashboard, webhook idempotency/update/delete, sync, sync status,
   full-sync reconciliation, invalid sync modes, and unexpected sync failures.
 - Frontend tests use Vitest + React Testing Library: 66 tests across API handling, auth, dashboard,
-  date filters, lead filters/table/details, routing chrome, charts, sync-now, leads refresh, and
+  date filters, lead filters/table/details, routing chrome, charts, admin sync, leads refresh, and
   both pages.
 - Browser E2E uses Playwright: 12 tests covering login, invalid login, logout, dashboard metrics and
-  periods, custom range, refresh, sync-now, lead search/filter/sort/pagination, leads refresh,
+  periods, custom range, refresh, admin sync, lead search/filter/sort/pagination, leads refresh,
   details, and mobile layout.
-- Current suite: **37 unit + 31 integration + 66 frontend + 12 E2E tests**. Frontend coverage is
+- Current suite: **37 unit + 33 integration + 66 frontend + 12 E2E tests**. Frontend coverage is
   enforced at 75% statements/lines, 70% branches/functions; current coverage is 92.4% statements / 93.0% lines.
 
 ## Frontend
@@ -339,9 +340,9 @@ See [DECISIONS.md](DECISIONS.md) for the longer rationale. The short version:
 - Dashboard date boundaries use the business timezone, not UTC or browser-local time.
 - Server-side filtering/sorting/pagination; the table never downloads the full lead set.
 - Aggregate dashboard endpoint instead of five separate metric endpoints, for a consistent snapshot.
-- Cookie auth for the admin dashboard and admin `Sync now`; external/manual sync and webhook use their own secrets.
+- Cookie auth covers the admin dashboard and admin sync; only the Bitrix webhook uses its application token.
 - UTC `DateTime` internally, parsed once from Bitrix offsets; `DateOnly` for calendar filters.
-- A small `IAdminSessionService` owns cookie sign-in/out; no no-op logout command.
+- A small `IAdminAuthService` owns validation and cookie sign-in/out; `LoginCommand`/`LogoutCommand` keep the endpoints thin.
 - Configuration fails fast at startup for an invalid Bitrix URL or analytics timezone.
 - Sync and lead-write locks are process-local and explicitly ordered; multi-instance deployment
   needs a distributed or database advisory lock.

@@ -62,7 +62,11 @@ app.MapEndpoints();
 app.MapHealthChecks("/health");
 
 if (frontendOptions.ServeStaticFiles)
+{
+    // SPA fallback must not turn unknown API routes into the React shell.
+    app.Map("/api/{**path}", () => Results.NotFound());
     app.MapFallbackToFile("index.html");
+}
 
 app.Run();
 

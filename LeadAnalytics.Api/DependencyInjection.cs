@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
-using LeadAnalytics.Api.Authentication;
 using LeadAnalytics.Api.Constants;
 using LeadAnalytics.Api.Endpoints;
+using LeadAnalytics.Application.Constants;
 using LeadAnalytics.Api.ExceptionHandlers;
 using LeadAnalytics.Api.Options;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -45,11 +45,11 @@ public static class DependencyInjection
             .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
             {
-                options.Cookie.Name = AuthConstants.CookieName;
+                options.Cookie.Name = AdminAuthConstants.CookieName;
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SameSite = SameSiteMode.Lax;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-                options.ExpireTimeSpan = AuthConstants.SessionDuration;
+                options.ExpireTimeSpan = AdminAuthConstants.SessionDuration;
                 options.SlidingExpiration = true;
 
                 options.Events.OnRedirectToLogin = context =>
@@ -80,7 +80,6 @@ public static class DependencyInjection
             });
 
         services.AddAuthorization();
-        services.AddScoped<IAdminSessionService, AdminSessionService>();
 
         services.AddProblemDetails(configure =>
         {

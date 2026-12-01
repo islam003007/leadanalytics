@@ -1,6 +1,5 @@
 using LeadAnalytics.Application.Abstractions.Authentication;
 using LeadAnalytics.Application.Abstractions.Messaging;
-using LeadAnalytics.Application.Errors;
 using LeadAnalytics.SharedKernel;
 using FluentValidation;
 
@@ -24,16 +23,21 @@ internal class LoginCommandValidator : AbstractValidator<LoginCommand>
     }
 }
 
-internal class LoginCommandHandler(IAdminAuthenticator adminAuthenticator) :
+internal class LoginCommandHandler(IAdminAuthService adminAuthService) :
     ICommandHandler<LoginCommand, LoginResponse>
 {
-    public Task<Result<LoginResponse>> HandleAsync(
+    public async Task<Result<LoginResponse>> HandleAsync(
         LoginCommand command,
         CancellationToken cancellationToken)
     {
-        if (!adminAuthenticator.Validate(command.Username, command.Password))
-            return Task.FromResult(Result.Failure<LoginResponse>(AuthErrors.InvalidCredentials()));
+        var result = await adminAuthService.SignInAsync(
+            command.Username,
+            command.Password,
+            cancellationToken);
 
-        return Task.FromResult<Result<LoginResponse>>(new LoginResponse(command.Username));
+        if (!result.IsSuccess)
+            return Result.Failure<LoginResponse>(result.Error);
+
+        return Result.Success(new LoginResponse(result.Value.Username));
     }
 }

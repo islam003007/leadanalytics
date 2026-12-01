@@ -28,8 +28,6 @@ services:
         sync: false
       - key: Admin__Password
         sync: false
-      - key: Integration__ApiKey
-        sync: false
       - key: Bitrix24__WebhookUrl
         sync: false
       - key: Bitrix24__OutboundToken

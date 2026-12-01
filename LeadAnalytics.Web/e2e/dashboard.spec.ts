@@ -39,7 +39,7 @@ test.describe('dashboard', () => {
   test('triggers a sync from the sidebar', async ({ page }) => {
     const response = page.waitForResponse(
       (candidate) =>
-        candidate.url().includes('/api/v1/integrations/bitrix24/sync-now') &&
+        new URL(candidate.url()).pathname === '/api/v1/sync' &&
         [200, 409].includes(candidate.status()),
       { timeout: 30_000 },
     )

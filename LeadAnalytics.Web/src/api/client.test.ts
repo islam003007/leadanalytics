@@ -117,8 +117,8 @@ describe('api client', () => {
     expect(urls).toEqual([
       '/api/v1/leads/lead-1',
       '/api/v1/leads/filter-options',
-      '/api/v1/integrations/bitrix24/status',
-      '/api/v1/integrations/bitrix24/sync-now',
+      '/api/v1/sync/status',
+      '/api/v1/sync',
       '/api/v1/auth/me',
       '/api/v1/auth/login',
     ])

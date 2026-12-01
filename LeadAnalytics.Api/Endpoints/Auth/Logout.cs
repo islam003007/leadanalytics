@@ -1,5 +1,6 @@
-using LeadAnalytics.Api.Authentication;
 using LeadAnalytics.Api.Extensions;
+using LeadAnalytics.Application.Abstractions.Messaging;
+using LeadAnalytics.Application.Features.Auth;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace LeadAnalytics.Api.Endpoints.Auth;
@@ -12,12 +13,11 @@ internal class Logout : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/auth/logout", async Task<Results<NoContent, ProblemHttpResult>>(
-            IAdminSessionService sessionService,
-            HttpContext httpContext,
+            ICommandHandler<LogoutCommand> handler,
             CancellationToken cancellationToken) =>
         {
-            await sessionService.SignOutAsync(httpContext, cancellationToken);
-            return TypedResults.NoContent();
+            var result = await handler.HandleAsync(new LogoutCommand(), cancellationToken);
+            return result.Match(() => TypedResults.NoContent(), CustomResults.Problem);
         }).RequireAuthorization();
     }
 }
