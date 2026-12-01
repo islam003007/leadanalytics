@@ -137,11 +137,6 @@ export function DashboardPage() {
             <CardHeader
               title="Leads over time"
               subtitle={rangeLabel}
-              action={
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
-                  {data.range.granularity}
-                </span>
-              }
             />
             <div className="mt-5">
               {hasPeriodData ? (

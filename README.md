@@ -309,7 +309,7 @@ npm run build
   periods, custom range, refresh, admin sync, lead search/filter/sort/pagination, leads refresh,
   details, and mobile layout.
 - Current suite: **37 unit + 33 integration + 66 frontend + 12 E2E tests**. Frontend coverage is
-  enforced at 75% statements/lines, 70% branches/functions; current coverage is 92.4% statements / 93.0% lines.
+  enforced at 75% statements/lines, 70% branches/functions; current coverage is 92.1% statements / 92.7% lines.
 
 ## Frontend
 

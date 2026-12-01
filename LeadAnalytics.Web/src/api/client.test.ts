@@ -142,7 +142,6 @@ describe('api client', () => {
           to: '2026-11-30',
           period: 'Custom',
           timeZone: 'Africa/Cairo',
-          granularity: 'Day',
         },
         totals: { totalLeads: 0, newLeads: 0, previousPeriodNewLeads: 0, changePercent: 0 },
         byStatus: [],

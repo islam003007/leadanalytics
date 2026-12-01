@@ -70,7 +70,5 @@ public class GetLeadsQueryValidatorTests
             "createdAt",
             "desc",
             1,
-            25,
-            null,
-            null);
+            25);
 }

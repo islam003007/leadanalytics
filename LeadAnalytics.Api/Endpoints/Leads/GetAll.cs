@@ -24,9 +24,7 @@ internal class GetAll : IEndpoint
             string sortBy = "createdAt",
             string sortDir = "desc",
             int page = 1,
-            int pageSize = PaginationConstants.DefaultPageSize,
-            DateOnly? createdFrom = null,
-            DateOnly? createdTo = null) =>
+            int pageSize = PaginationConstants.DefaultPageSize) =>
         {
             var query = new GetLeadsQuery(
                 search,
@@ -37,9 +35,7 @@ internal class GetAll : IEndpoint
                 sortBy,
                 sortDir,
                 page,
-                pageSize,
-                createdFrom,
-                createdTo);
+                pageSize);
 
             var result = await handler.HandleAsync(query, cancellationToken);
             return result.Match(TypedResults.Ok, CustomResults.Problem);

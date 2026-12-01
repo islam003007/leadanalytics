@@ -18,9 +18,7 @@ public record GetLeadsQuery(
     string SortBy,
     string SortDir,
     int Page,
-    int PageSize,
-    DateOnly? CreatedFrom,
-    DateOnly? CreatedTo) : IQuery<GetLeadsResponse>;
+    int PageSize) : IQuery<GetLeadsResponse>;
 
 public record GetLeadsResponse(
     IReadOnlyList<GetLeadsResponse.LeadItem> Items,
@@ -69,11 +67,6 @@ internal class GetLeadsQueryValidator : AbstractValidator<GetLeadsQuery>
         RuleFor(x => x)
             .Must(x => !x.Unassigned || x.AssignedToId is null)
             .WithMessage("'Unassigned' cannot be combined with 'AssignedToId'.");
-
-        RuleFor(x => x.CreatedTo)
-            .GreaterThanOrEqualTo(x => x.CreatedFrom!.Value)
-            .When(x => x.CreatedFrom is not null && x.CreatedTo is not null)
-            .WithMessage("'Created To' must not be before 'Created From'.");
     }
 }
 
@@ -108,18 +101,6 @@ internal class GetLeadsQueryHandler(IAppDbContext dbContext) : IQueryHandler<Get
             leads = leads.Where(x => x.AssignedToId == null);
         else if (query.AssignedToId is not null)
             leads = leads.Where(x => x.AssignedToId == query.AssignedToId);
-
-        if (query.CreatedFrom is not null)
-        {
-            var from = query.CreatedFrom.Value.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-            leads = leads.Where(x => x.CreatedAtUtc >= from);
-        }
-
-        if (query.CreatedTo is not null)
-        {
-            var to = query.CreatedTo.Value.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-            leads = leads.Where(x => x.CreatedAtUtc < to);
-        }
 
         var totalCount = await leads.CountAsync(cancellationToken);
         var totalPages = totalCount == 0

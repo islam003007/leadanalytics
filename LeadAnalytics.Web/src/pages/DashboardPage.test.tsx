@@ -31,7 +31,6 @@ const data: DashboardResponse = {
     to: '2026-11-30',
     period: 'Last30Days',
     timeZone: 'Africa/Cairo',
-    granularity: 'Day',
   },
   totals: {
     totalLeads: 10,

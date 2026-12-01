@@ -18,10 +18,9 @@ internal class Get : IEndpoint
             CancellationToken cancellationToken,
             DashboardPeriod period = DashboardPeriod.Last30Days,
             DateOnly? from = null,
-            DateOnly? to = null,
-            TrendGranularity? granularity = null) =>
+            DateOnly? to = null) =>
         {
-            var query = new GetDashboardQuery(period, from, to, granularity);
+            var query = new GetDashboardQuery(period, from, to);
             var result = await handler.HandleAsync(query, cancellationToken);
             return result.Match(TypedResults.Ok, CustomResults.Problem);
         }).RequireAuthorization();

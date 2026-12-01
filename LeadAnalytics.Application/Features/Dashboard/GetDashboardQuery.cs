@@ -6,8 +6,7 @@ namespace LeadAnalytics.Application.Features.Dashboard;
 public record GetDashboardQuery(
     DashboardPeriod Period,
     DateOnly? From,
-    DateOnly? To,
-    TrendGranularity? Granularity) : IQuery<GetDashboardResponse>;
+    DateOnly? To) : IQuery<GetDashboardResponse>;
 
 public record GetDashboardResponse(
     GetDashboardResponse.RangeResponse Range,
@@ -22,8 +21,7 @@ public record GetDashboardResponse(
         string From,
         string To,
         string Period,
-        string TimeZone,
-        string Granularity);
+        string TimeZone);
 
     public record TotalsResponse(
         int TotalLeads,

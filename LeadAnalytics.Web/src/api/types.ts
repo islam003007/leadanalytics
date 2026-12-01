@@ -6,8 +6,6 @@ export type DashboardPeriod =
   | 'LastMonth'
   | 'Custom'
 
-export type TrendGranularity = 'Hour' | 'Day' | 'Week' | 'Month'
-
 export interface AuthUser {
   username: string
 }
@@ -36,7 +34,6 @@ export interface DashboardResponse {
     to: string
     period: DashboardPeriod
     timeZone: string
-    granularity: TrendGranularity
   }
   totals: {
     totalLeads: number

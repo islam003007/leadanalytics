@@ -39,9 +39,7 @@ internal class GetDashboardQueryHandler(
         var breakdowns = await LoadBreakdownsAsync(periodLeads, cancellationToken);
         var timestamps = await LoadTimestampsAsync(periodLeads, cancellationToken);
 
-        var granularity = query.Granularity
-            ?? TrendBucketBuilder.ResolveGranularity(range, query.Period);
-
+        var granularity = TrendBucketBuilder.ResolveGranularity(range, query.Period);
         var trend = TrendBucketBuilder.Build(timestamps, range, granularity, timeZone);
 
         return BuildResponse(
@@ -50,7 +48,6 @@ internal class GetDashboardQueryHandler(
             totals,
             breakdowns,
             trend,
-            granularity,
             now,
             options.Value.TimeZone);
     }
@@ -133,7 +130,6 @@ internal class GetDashboardQueryHandler(
         Totals totals,
         Breakdowns breakdowns,
         IReadOnlyList<TrendPoint> trend,
-        TrendGranularity granularity,
         DateTime now,
         string timeZoneName)
     {
@@ -148,8 +144,7 @@ internal class GetDashboardQueryHandler(
                 range.FromLocalDate.ToString("yyyy-MM-dd"),
                 range.ToLocalDate.ToString("yyyy-MM-dd"),
                 query.Period.ToString(),
-                timeZoneName,
-                granularity.ToString()),
+                timeZoneName),
             new GetDashboardResponse.TotalsResponse(
                 totals.TotalLeads,
                 totals.NewLeads,
