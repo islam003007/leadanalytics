@@ -10,7 +10,6 @@ Bitrix24 lead analytics assessment. This repository contains the **backend/API**
 - Auth: single-admin cookie login; all dashboard reads require authentication.
 - Tests: 38 unit + 33 integration tests passing.
 - Frontend: React/Vite dashboard implemented; 66 Vitest/RTL tests and 12 Playwright E2E tests pass; lint and production build pass.
-- Production: `Dockerfile.production` builds the SPA into the API image; `render.yaml` + `render.env.example` are ready for Render/Neon.
 - Demo data: 10 fictional `LA Demo ...` leads exist in the trial portal, assigned to the admin only.
 - The outbound webhook still points at a closed quick-tunnel URL; recreate it with the deployed URL.
 
@@ -26,8 +25,6 @@ LeadAnalytics.UnitTests/      Fast tests, no Docker
 LeadAnalytics.IntegrationTests/ HTTP + PostgreSQL tests (Testcontainers, Docker required)
 LeadAnalytics.Web/            React 19 + Vite dashboard (login, charts, leads table)
 LeadAnalytics.Api/Dockerfile.production  production image: React build served from API wwwroot
-render.yaml                    Render free Docker service blueprint
-render.env.example             production env reference; copy to ignored render.env
 ```
 
 Dependencies point downward: `Api → Infrastructure → Application → Domain → SharedKernel`.
@@ -126,7 +123,7 @@ Integration tests use Testcontainers PostgreSQL, so Docker Desktop + WSL integra
 - Keep the frontend same-origin with the API. Local uses Vite; production uses the one-origin
   `Dockerfile.production` image.
 - The production image is separate from local Compose. Do not make local `docker compose` depend on
-  `render.env` or the production Dockerfile.
+  the production Dockerfile.
 - The frontend is not in Docker Compose; run it as a host dev server locally. Production serves it
   from the API `wwwroot`.
 
@@ -154,5 +151,4 @@ Integration tests use Testcontainers PostgreSQL, so Docker Desktop + WSL integra
 - `crm.lead.add` on this portal defaults new leads to `CONVERTED`; use `crm.lead.update` to vary statuses for demos.
 - Vite HMR does not always detect edits on the `/mnt/d` mount. If a change does not appear, restart `npm run dev`.
 - The demo dataset is intentional for the live demo; do not create or delete Bitrix records without approval.
-- Production files: `render.env` is ignored; `render.env.example` is the template. Render does not read the file automatically.
 - The production Dockerfile intentionally has its own multi-stage build; keep the local Dockerfile/Compose independent.

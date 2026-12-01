@@ -1,15 +1,13 @@
 # Technical Decisions
 
-## 1. Mirror the existing Clean Architecture structure
+## 1. Clean layered architecture
 
-The API follows the same five-project layout, custom CQRS abstractions, `Result`/`Error` model,
-Minimal API `IEndpoint` convention, Scrutor decorators, and FluentValidation patterns used in the
-existing FalkElTawfik project. This keeps the assessment codebase familiar, reviewable, and
-consistent with the referenced architecture instead of introducing a second style.
+The API uses a five-project Clean Architecture layout with custom CQRS abstractions, `Result`/`Error`
+handling, Minimal API `IEndpoint` conventions, Scrutor decorators, and FluentValidation.
 
 Trade-off: a small assessment could be built with fewer projects. The explicit layering is
-intentional because the task asks for clean backend architecture and the reference structure was a
-hard requirement.
+intentional because the task asks for clean backend architecture and clear separation between the
+API, application use cases, domain model, and infrastructure.
 
 ## 2. PostgreSQL only
 
@@ -130,11 +128,9 @@ thresholds, plus a committed 12-test Playwright E2E suite. The E2E suite runs ag
 Docker API with demo data and covers login/logout, dashboard periods and charts, admin sync,
 lead search/filter/sorting/pagination, refresh, details, and the mobile layout.
 
-Production stays in the same monorepo but uses a separate `Dockerfile.production`; the React build
-is served from the API `wwwroot`. Local development keeps using Vite and `docker compose`, so the
-two workflows do not depend on each other. The Render web service uses the production image and
-Neon PostgreSQL; `render.env` is a gitignored reference file because Render does not read it
-automatically.
+Production uses a separate `Dockerfile.production` that builds the React app into the API
+`wwwroot`, so the deployed SPA and API share one origin. Local development keeps using Vite and
+`docker compose`; the two workflows remain independent.
 
 ## 13. Process-local synchronization locks
 
