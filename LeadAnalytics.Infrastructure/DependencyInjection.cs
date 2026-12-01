@@ -48,10 +48,12 @@ public static class DependencyInjection
         services.AddScoped<IUserContext, HttpUserContext>();
 
         services.AddSingleton<Bitrix24RateLimiter>();
-        services.AddHttpClient<IBitrix24Client, Bitrix24Client>(client =>
+        services.AddSingleton<BitrixLeadMapper>();
+        services.AddHttpClient<Bitrix24ApiClient>(client =>
         {
             client.Timeout = TimeSpan.FromSeconds(20);
         });
+        services.AddScoped<IBitrix24Client, Bitrix24Client>();
 
         if (configuration.GetValue("Bitrix24:BackgroundSyncEnabled", true))
             services.AddHostedService<BitrixSyncBackgroundService>();

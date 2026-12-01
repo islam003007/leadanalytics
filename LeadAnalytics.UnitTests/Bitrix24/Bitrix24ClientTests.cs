@@ -94,10 +94,12 @@ public class Bitrix24ClientTests
         HttpMessageHandler handler,
         IOptions<Bitrix24Options> options) =>
         new(
-            new HttpClient(handler),
-            options,
-            new Bitrix24RateLimiter(TimeProvider.System),
-            TimeProvider.System);
+            new Bitrix24ApiClient(
+                new HttpClient(handler),
+                options,
+                new Bitrix24RateLimiter(TimeProvider.System)),
+            new BitrixLeadMapper(TimeProvider.System),
+            options);
 
     private static HttpResponseMessage Json(string json) =>
         new(HttpStatusCode.OK)

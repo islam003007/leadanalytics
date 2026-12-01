@@ -14,7 +14,14 @@ using Microsoft.Extensions.Options;
 
 namespace LeadAnalytics.Application.Features.Integrations.Bitrix24;
 
-public record SyncLeadsCommand(SyncMode Mode) : ICommand<SyncLeadsResponse>;
+public record SyncLeadsCommand(SyncLeadsCommand.SyncMode Mode) : ICommand<SyncLeadsResponse>
+{
+    public enum SyncMode
+    {
+        Incremental,
+        Full
+    }
+}
 
 internal class SyncLeadsCommandValidator : AbstractValidator<SyncLeadsCommand>
 {
@@ -68,7 +75,7 @@ internal class SyncLeadsCommandHandler(
             state.MarkAttempt(now);
             await dbContext.SaveChangesAsync(cancellationToken);
 
-            var isFullSync = command.Mode == SyncMode.Full || state.LastSuccessfulSyncAtUtc is null;
+            var isFullSync = command.Mode == SyncLeadsCommand.SyncMode.Full || state.LastSuccessfulSyncAtUtc is null;
             DateTime? modifiedSince = isFullSync
                 ? null
                 : state.LastSuccessfulSyncAtUtc!.Value.AddMinutes(-BitrixConstants.SyncOverlapMinutes);

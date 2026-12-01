@@ -53,7 +53,7 @@ internal sealed class BitrixSyncBackgroundService(
                 .GetRequiredService<ICommandHandler<SyncLeadsCommand, SyncLeadsResponse>>();
 
             var result = await handler.HandleAsync(
-                new SyncLeadsCommand(SyncMode.Incremental),
+                new SyncLeadsCommand(SyncLeadsCommand.SyncMode.Incremental),
                 cancellationToken);
 
             if (result.IsSuccess)

@@ -15,7 +15,7 @@ internal class Start : IEndpoint
         app.MapPost("/sync", async Task<Results<Ok<SyncLeadsResponse>, ProblemHttpResult>> (
             ICommandHandler<SyncLeadsCommand, SyncLeadsResponse> handler,
             CancellationToken cancellationToken,
-            SyncMode mode = SyncMode.Incremental) =>
+            SyncLeadsCommand.SyncMode mode = SyncLeadsCommand.SyncMode.Incremental) =>
         {
             var result = await handler.HandleAsync(new SyncLeadsCommand(mode), cancellationToken);
             return result.Match(TypedResults.Ok, CustomResults.Problem);
