@@ -11,7 +11,6 @@ services:
       Bitrix24__WebhookUrl: ${BITRIX24_WEBHOOK_URL}
       Bitrix24__OutboundToken: ${BITRIX24_OUTBOUND_TOKEN}
       Bitrix24__PortalUrl: ${BITRIX24_PORTAL_URL}
-      Bitrix24__ApiVersion: ${BITRIX24_API_VERSION}
       Bitrix24__SyncIntervalMinutes: ${BITRIX24_SYNC_INTERVAL_MINUTES}
       Admin__Username: ${ADMIN_USERNAME}
       Admin__Password: ${ADMIN_PASSWORD}

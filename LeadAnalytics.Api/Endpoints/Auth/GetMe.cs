@@ -12,7 +12,7 @@ internal class GetMe : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("/auth/me", async Task<Results<Ok<GetMeResponse>, ProblemHttpResult>>(
+        app.MapGet("/auth/me", async Task<Results<Ok<GetMeResponse>, ProblemHttpResult>> (
             IQueryHandler<GetMeQuery, GetMeResponse> handler,
             CancellationToken cancellationToken) =>
         {

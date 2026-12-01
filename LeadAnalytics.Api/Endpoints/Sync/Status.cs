@@ -12,7 +12,7 @@ internal class Status : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("/sync/status", async Task<Results<Ok<GetSyncStatusResponse>, ProblemHttpResult>>(
+        app.MapGet("/sync/status", async Task<Results<Ok<GetSyncStatusResponse>, ProblemHttpResult>> (
             IQueryHandler<GetSyncStatusQuery, GetSyncStatusResponse> handler,
             CancellationToken cancellationToken) =>
         {

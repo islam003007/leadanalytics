@@ -30,6 +30,9 @@ jobs:
       - name: Build
         run: dotnet build LeadAnalytics.slnx --no-restore -m:1
 
+      - name: Format check
+        run: dotnet format whitespace LeadAnalytics.slnx --verify-no-changes --no-restore
+
       - name: Unit tests
         run: dotnet test --project LeadAnalytics.UnitTests/LeadAnalytics.UnitTests.csproj --no-build
 

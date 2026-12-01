@@ -14,7 +14,7 @@ statuses, and sales-representative performance easy to monitor.
 | API | .NET 10, ASP.NET Core Minimal API |
 | Architecture | Clean Architecture, custom CQRS, Scrutor decorators, FluentValidation |
 | Data | PostgreSQL 17, EF Core 10, Npgsql |
-| Bitrix24 | REST 3.0 (default) + classic REST v2 fallback |
+| Bitrix24 | REST 3.0 with Classic CRM Leads |
 | Frontend | React 19, Vite, TypeScript, Tailwind CSS v4, Recharts, TanStack Query, React Router |
 | Auth | Cookie authentication, single admin account, login rate limiting |
 | Logging | Serilog (console + Seq) |
@@ -166,7 +166,6 @@ The local Compose stack and Vite workflow remain unchanged.
 | `BITRIX24_ENABLED` | Enables Bitrix24 integration |
 | `BITRIX24_WEBHOOK_URL` | **Base** inbound webhook URL, ending `/rest/1/<token>/` |
 | `BITRIX24_OUTBOUND_TOKEN` | Outbound webhook token; empty = polling only |
-| `BITRIX24_API_VERSION` | `V3` (default) or `V2` fallback |
 | `BITRIX24_SYNC_INTERVAL_MINUTES` | Incremental poll interval (default 5) |
 | `BITRIX24_PORTAL_URL` | Portal origin for “Open in Bitrix24” links |
 | `FRONTEND_ALLOWED_ORIGINS` | CORS origin(s) |
@@ -216,8 +215,7 @@ the recovery path.
 
 The portal must be in **Classic CRM** mode with Leads enabled. Simple CRM (the Bitrix24 default) has
 no Leads section, and REST 3.0 lead methods return `403` until Classic CRM is enabled. This portal is
-now Classic CRM, and the client defaults to `V3`. Classic v2 remains available with
-`BITRIX24_API_VERSION=V2` if a portal or plan does not support REST 3.0.
+Classic CRM, and the integration uses REST 3.0 only.
 
 ## API endpoints
 
@@ -296,8 +294,7 @@ npm run build
 ```
 
 - Unit tests cover result/error primitives, date-range resolution (all six periods), trend
-  bucketing, webhook parsing, query validation, options validation, lock exclusivity, and Bitrix v2
-  and v3 response mapping.
+  bucketing, webhook parsing, query validation, options validation, lock exclusivity, and Bitrix v3 response mapping.
 - Integration tests boot the real API with `WebApplicationFactory`, a real PostgreSQL Testcontainer,
   and a stub Bitrix24 client. They cover auth, leads (search across name/phone/email, every filter,
   sorting, pagination, details), dashboard, webhook idempotency/update/delete, sync, sync status,
@@ -308,8 +305,8 @@ npm run build
 - Browser E2E uses Playwright: 12 tests covering login, invalid login, logout, dashboard metrics and
   periods, custom range, refresh, admin sync, lead search/filter/sort/pagination, leads refresh,
   details, and mobile layout.
-- Current suite: **37 unit + 33 integration + 66 frontend + 12 E2E tests**. Frontend coverage is
-  enforced at 75% statements/lines, 70% branches/functions; current coverage is 92.1% statements / 92.7% lines.
+- Current suite: **36 unit + 33 integration + 66 frontend + 12 E2E tests**. Frontend coverage is
+  enforced at 75% statements/lines, 70% branches/functions; current coverage is 92.4% statements / 93.0% lines.
 
 ## Frontend
 
@@ -336,7 +333,7 @@ See [DECISIONS.md](DECISIONS.md) for the longer rationale. The short version:
 - Mirrored the existing FalkElTawfik Clean Architecture/CQRS structure instead of a simpler CRUD layout.
 - PostgreSQL only, with EF Core migrations and Testcontainers for fidelity.
 - Both webhooks and polling, because webhook delivery is not guaranteed and the brief allows either.
-- REST 3.0 after enabling Classic CRM; v2 remains a configurable fallback.
+- REST 3.0 after enabling Classic CRM; the v2 fallback was removed from the client.
 - Dashboard date boundaries use the business timezone, not UTC or browser-local time.
 - Server-side filtering/sorting/pagination; the table never downloads the full lead set.
 - Aggregate dashboard endpoint instead of five separate metric endpoints, for a consistent snapshot.

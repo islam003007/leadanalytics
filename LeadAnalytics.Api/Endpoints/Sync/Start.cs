@@ -12,7 +12,7 @@ internal class Start : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("/sync", async Task<Results<Ok<SyncLeadsResponse>, ProblemHttpResult>>(
+        app.MapPost("/sync", async Task<Results<Ok<SyncLeadsResponse>, ProblemHttpResult>> (
             ICommandHandler<SyncLeadsCommand, SyncLeadsResponse> handler,
             CancellationToken cancellationToken,
             SyncMode mode = SyncMode.Incremental) =>

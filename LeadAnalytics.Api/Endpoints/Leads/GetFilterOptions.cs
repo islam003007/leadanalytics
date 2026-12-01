@@ -12,7 +12,7 @@ internal class GetFilterOptions : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("/leads/filter-options", async Task<Results<Ok<GetLeadFilterOptionsResponse>, ProblemHttpResult>>(
+        app.MapGet("/leads/filter-options", async Task<Results<Ok<GetLeadFilterOptionsResponse>, ProblemHttpResult>> (
             IQueryHandler<GetLeadFilterOptionsQuery, GetLeadFilterOptionsResponse> handler,
             CancellationToken cancellationToken) =>
         {

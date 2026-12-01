@@ -16,8 +16,6 @@ services:
         value: "true"
       - key: Bitrix24__Enabled
         value: "true"
-      - key: Bitrix24__ApiVersion
-        value: "V3"
       - key: Bitrix24__SyncIntervalMinutes
         value: "5"
       - key: Analytics__TimeZone

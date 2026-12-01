@@ -20,7 +20,7 @@ internal class Login : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("/auth/login", async Task<Results<Ok<LoginResponse>, ProblemHttpResult>>(
+        app.MapPost("/auth/login", async Task<Results<Ok<LoginResponse>, ProblemHttpResult>> (
             [FromBody] Request request,
             ICommandHandler<LoginCommand, LoginResponse> handler,
             CancellationToken cancellationToken) =>

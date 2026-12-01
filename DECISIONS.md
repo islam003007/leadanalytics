@@ -26,8 +26,8 @@ That caused the initial confusion: v2 appeared to work while the portal was not 
 for Leads.
 
 After switching the portal to **Classic CRM** (Leads + Deals), v3 `crm.lead.list` and
-`crm.lead.get` work and return related status/source/assignee objects in one response. The client
-therefore defaults to `V3`; `V2` is retained as a fallback for portals that do not support REST 3.0.
+`crm.lead.get` work and return related status/source/assignee objects in one response. The client is
+therefore REST 3.0-only; the v2 compatibility path was removed to keep the integration readable.
 
 ## 4. Webhooks plus polling
 

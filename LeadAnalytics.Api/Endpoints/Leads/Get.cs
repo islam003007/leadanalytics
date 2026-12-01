@@ -12,7 +12,7 @@ internal class Get : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("/leads/{id:guid}", async Task<Results<Ok<GetLeadByIdResponse>, ProblemHttpResult>>(
+        app.MapGet("/leads/{id:guid}", async Task<Results<Ok<GetLeadByIdResponse>, ProblemHttpResult>> (
             Guid id,
             IQueryHandler<GetLeadByIdQuery, GetLeadByIdResponse> handler,
             CancellationToken cancellationToken) =>

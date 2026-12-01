@@ -42,11 +42,9 @@ internal class ProcessBitrixWebhookCommandHandler(
         if (!SecretComparer.FixedTimeEquals(options.Value.OutboundToken, parsed.Value.ApplicationToken))
         {
             logger.LogError(
-                "Bitrix24 webhook token mismatch. Expected={ExpectedFingerprint} ({ExpectedLength}), Provided={ProvidedFingerprint} ({ProvidedLength})",
-                SecretComparer.Fingerprint(options.Value.OutboundToken),
-                options.Value.OutboundToken.Length,
-                SecretComparer.Fingerprint(parsed.Value.ApplicationToken),
-                parsed.Value.ApplicationToken?.Length ?? 0);
+                "Bitrix24 webhook token mismatch. Event={EventType}, LeadId={BitrixId}",
+                parsed.Value.Type,
+                parsed.Value.BitrixId);
 
             return Result.Failure(IntegrationErrors.InvalidWebhookToken());
         }

@@ -15,7 +15,7 @@ internal class Bitrix24Webhook : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("/integrations/bitrix24/webhook", async Task<Results<Ok, ProblemHttpResult>>(
+        app.MapPost("/integrations/bitrix24/webhook", async Task<Results<Ok, ProblemHttpResult>> (
             HttpRequest request,
             ICommandHandler<ProcessBitrixWebhookCommand> handler,
             ILogger<Bitrix24Webhook> logger,

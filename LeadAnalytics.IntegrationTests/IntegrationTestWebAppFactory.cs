@@ -45,7 +45,6 @@ public sealed class IntegrationTestWebAppFactory : WebApplicationFactory<Program
         builder.UseSetting("Bitrix24:WebhookUrl", "https://example.test/rest/1/test/");
         builder.UseSetting("Bitrix24:OutboundToken", OutboundWebhookToken);
         builder.UseSetting("Bitrix24:PortalUrl", "https://example.test");
-        builder.UseSetting("Bitrix24:ApiVersion", "V3");
         builder.UseSetting("Bitrix24:BackgroundSyncEnabled", "false");
 
         builder.ConfigureTestServices(services =>

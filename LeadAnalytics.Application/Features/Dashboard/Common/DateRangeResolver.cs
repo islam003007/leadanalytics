@@ -45,39 +45,39 @@ public static class DateRangeResolver
                 break;
 
             case DashboardPeriod.ThisMonth:
-            {
-                fromDate = new DateOnly(today.Year, today.Month, 1);
-                toDateExclusive = fromDate.AddMonths(1);
-                previousFromDate = fromDate.AddMonths(-1);
-                previousToDate = fromDate;
-                break;
-            }
+                {
+                    fromDate = new DateOnly(today.Year, today.Month, 1);
+                    toDateExclusive = fromDate.AddMonths(1);
+                    previousFromDate = fromDate.AddMonths(-1);
+                    previousToDate = fromDate;
+                    break;
+                }
 
             case DashboardPeriod.LastMonth:
-            {
-                var firstOfCurrentMonth = new DateOnly(today.Year, today.Month, 1);
-                fromDate = firstOfCurrentMonth.AddMonths(-1);
-                toDateExclusive = firstOfCurrentMonth;
-                previousFromDate = firstOfCurrentMonth.AddMonths(-2);
-                previousToDate = firstOfCurrentMonth.AddMonths(-1);
-                break;
-            }
+                {
+                    var firstOfCurrentMonth = new DateOnly(today.Year, today.Month, 1);
+                    fromDate = firstOfCurrentMonth.AddMonths(-1);
+                    toDateExclusive = firstOfCurrentMonth;
+                    previousFromDate = firstOfCurrentMonth.AddMonths(-2);
+                    previousToDate = firstOfCurrentMonth.AddMonths(-1);
+                    break;
+                }
 
             case DashboardPeriod.Custom:
-            {
-                if (from is null || to is null || from > to)
-                    return Result.Failure<DateRange>(DashboardErrors.InvalidCustomRange());
+                {
+                    if (from is null || to is null || from > to)
+                        return Result.Failure<DateRange>(DashboardErrors.InvalidCustomRange());
 
-                var days = to.Value.DayNumber - from.Value.DayNumber + 1;
-                if (days > MaxCustomRangeDays)
-                    return Result.Failure<DateRange>(DashboardErrors.RangeTooLarge(MaxCustomRangeDays));
+                    var days = to.Value.DayNumber - from.Value.DayNumber + 1;
+                    if (days > MaxCustomRangeDays)
+                        return Result.Failure<DateRange>(DashboardErrors.RangeTooLarge(MaxCustomRangeDays));
 
-                fromDate = from.Value;
-                toDateExclusive = to.Value.AddDays(1);
-                previousFromDate = fromDate.AddDays(-days);
-                previousToDate = fromDate;
-                break;
-            }
+                    fromDate = from.Value;
+                    toDateExclusive = to.Value.AddDays(1);
+                    previousFromDate = fromDate.AddDays(-days);
+                    previousToDate = fromDate;
+                    break;
+                }
 
             default:
                 return Result.Failure<DateRange>(DashboardErrors.InvalidPeriod(period.ToString()));

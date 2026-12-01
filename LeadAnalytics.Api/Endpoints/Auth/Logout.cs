@@ -12,7 +12,7 @@ internal class Logout : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("/auth/logout", async Task<Results<NoContent, ProblemHttpResult>>(
+        app.MapPost("/auth/logout", async Task<Results<NoContent, ProblemHttpResult>> (
             ICommandHandler<LogoutCommand> handler,
             CancellationToken cancellationToken) =>
         {

@@ -13,7 +13,7 @@ internal class Get : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("/dashboard", async Task<Results<Ok<GetDashboardResponse>, ProblemHttpResult>>(
+        app.MapGet("/dashboard", async Task<Results<Ok<GetDashboardResponse>, ProblemHttpResult>> (
             IQueryHandler<GetDashboardQuery, GetDashboardResponse> handler,
             CancellationToken cancellationToken,
             DashboardPeriod period = DashboardPeriod.Last30Days,

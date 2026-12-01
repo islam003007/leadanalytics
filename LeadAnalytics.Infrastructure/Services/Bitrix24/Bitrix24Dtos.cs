@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace LeadAnalytics.Infrastructure.Services.Bitrix24;
 
 internal sealed class BitrixV3ListEnvelope
@@ -60,60 +58,4 @@ internal sealed class BitrixMultiField
 {
     public string? Value { get; set; }
     public string? ValueTypeId { get; set; }
-}
-
-internal sealed class BitrixV2ListEnvelope
-{
-    public List<BitrixV2Lead>? Result { get; set; }
-    public int? Next { get; set; }
-}
-
-internal sealed class BitrixV2GetEnvelope
-{
-    public BitrixV2Lead? Result { get; set; }
-}
-
-internal sealed class BitrixV2Lead
-{
-    [JsonPropertyName("ID")]
-    public long Id { get; set; }
-
-    [JsonPropertyName("TITLE")]
-    public string? Title { get; set; }
-
-    [JsonPropertyName("NAME")]
-    public string? Name { get; set; }
-
-    [JsonPropertyName("LAST_NAME")]
-    public string? LastName { get; set; }
-
-    [JsonPropertyName("STATUS_ID")]
-    public string? StatusId { get; set; }
-
-    [JsonPropertyName("SOURCE_ID")]
-    public string? SourceId { get; set; }
-
-    [JsonPropertyName("ASSIGNED_BY_ID")]
-    public string? AssignedById { get; set; }
-
-    [JsonPropertyName("DATE_CREATE")]
-    public string? DateCreate { get; set; }
-
-    [JsonPropertyName("DATE_MODIFY")]
-    public string? DateModify { get; set; }
-
-    [JsonPropertyName("PHONE")]
-    public List<BitrixV2MultiField>? Phone { get; set; }
-
-    [JsonPropertyName("EMAIL")]
-    public List<BitrixV2MultiField>? Email { get; set; }
-}
-
-internal sealed class BitrixV2MultiField
-{
-    [JsonPropertyName("VALUE")]
-    public string? Value { get; set; }
-
-    [JsonPropertyName("VALUE_TYPE")]
-    public string? ValueType { get; set; }
 }

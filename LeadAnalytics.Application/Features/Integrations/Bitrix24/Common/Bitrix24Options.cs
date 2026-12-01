@@ -1,4 +1,3 @@
-using LeadAnalytics.Application.Abstractions.Bitrix24;
 using LeadAnalytics.Domain.Constants;
 using System.ComponentModel.DataAnnotations;
 
@@ -11,7 +10,6 @@ public class Bitrix24Options
     public string WebhookUrl { get; set; } = string.Empty;
     public string OutboundToken { get; set; } = string.Empty;
     public string PortalUrl { get; set; } = string.Empty;
-    public BitrixApiVersion ApiVersion { get; set; } = BitrixApiVersion.V3;
 
     [Range(1, BitrixConstants.MaxSyncIntervalMinutes)]
     public int SyncIntervalMinutes { get; set; } = BitrixConstants.DefaultSyncIntervalMinutes;

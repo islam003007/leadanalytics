@@ -11,7 +11,6 @@ public static class IntegrationErrors
     public const string BitrixApiErrorCode = "Integrations.Bitrix24.BitrixApiError";
     public const string SyncAlreadyRunningCode = "Integrations.Bitrix24.SyncAlreadyRunning";
     public const string SyncFailedCode = "Integrations.Bitrix24.SyncFailed";
-    public const string InvalidApiVersionCode = "Integrations.Bitrix24.InvalidApiVersion";
 
     public static Error NotConfigured() =>
         Error.Problem(NotConfiguredCode, "Bitrix24 integration is not configured.");
@@ -33,7 +32,4 @@ public static class IntegrationErrors
 
     public static Error SyncFailed(string description) =>
         Error.Problem(SyncFailedCode, $"Bitrix24 synchronization failed: {description}");
-
-    public static Error InvalidApiVersion(string version) =>
-        Error.Problem(InvalidApiVersionCode, $"The Bitrix24 API version '{version}' is not supported.");
 }

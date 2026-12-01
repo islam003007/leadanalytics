@@ -13,7 +13,7 @@ internal class GetAll : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("/leads", async Task<Results<Ok<GetLeadsResponse>, ProblemHttpResult>>(
+        app.MapGet("/leads", async Task<Results<Ok<GetLeadsResponse>, ProblemHttpResult>> (
             IQueryHandler<GetLeadsQuery, GetLeadsResponse> handler,
             CancellationToken cancellationToken,
             string? search = null,

@@ -8,7 +8,7 @@ Bitrix24 lead analytics assessment. This repository contains the **backend/API**
 - Backend: working end-to-end against the real `.ae` Bitrix24 trial portal (REST 3.0 after enabling Classic CRM).
 - Sync: full import, incremental polling, manual sync, webhook endpoint, soft deletes.
 - Auth: single-admin cookie login; all dashboard reads require authentication.
-- Tests: 37 unit + 33 integration tests passing.
+- Tests: 36 unit + 33 integration tests passing.
 - Frontend: React/Vite dashboard implemented; 66 Vitest/RTL tests and 12 Playwright E2E tests pass; lint and production build pass.
 - Production: `Dockerfile.production` builds the SPA into the API image; `render.yaml` + `render.env.example` are ready for Render/Neon.
 - Demo data: 10 fictional `LA Demo ...` leads exist in the trial portal, assigned to the admin only.
@@ -105,11 +105,10 @@ Integration tests use Testcontainers PostgreSQL, so Docker Desktop + WSL integra
 
 ## Bitrix24 notes
 
-- **Classic CRM (with Leads) is required.** Bitrix24 defaults to Simple CRM, where leads do not exist and v3 lead methods return `403`. The portal is now in Classic CRM and v3 is the default (`BITRIX24_API_VERSION=V3`); v2 remains a configurable fallback.
+- **Classic CRM (with Leads) is required.** Bitrix24 defaults to Simple CRM, where leads do not exist and v3 lead methods return `403`. The portal is in Classic CRM and the client uses REST 3.0 only.
 - `BITRIX24_WEBHOOK_URL` is the **base** inbound webhook URL only, ending in `/rest/1/<token>/`; no method or query string.
 - Webhook events contain only the lead ID. The handler fetches the full lead via `crm.lead.get`.
 - Webhook authenticity uses `auth[application_token]` matched against `BITRIX24_OUTBOUND_TOKEN`. Empty token means polling-only and the webhook reports not configured.
-- v2 name resolution: `crm.status.list` for status/source names and `user.get` for assignee names, cached in-process for 10 minutes.
 - Sync invariants: unique `BitrixId`, upsert, skip older `UpdatedAtUtc`, soft delete via `IsDeleted`, full sync reconciles missing rows.
 - Rate limit is ~2 req/s; the client serializes calls with a 500 ms minimum interval and retries 429/503.
 - Background sync runs every `BITRIX24_SYNC_INTERVAL_MINUTES` (default 5).
