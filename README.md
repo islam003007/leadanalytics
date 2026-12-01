@@ -54,7 +54,7 @@ and handler together. Scrutor registers handlers and applies logging and validat
 
 ### Leads table
 
-- Server-side search across name, phone, email, and company/contact fields
+- Server-side search across title, first/last name, phone, and email
 - Filter by status
 - Filter by source
 - Filter by sales representative, including unassigned

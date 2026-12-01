@@ -10,8 +10,8 @@ Bitrix24 lead analytics assessment. This repository contains the **backend/API**
 - Auth: single-admin cookie login; all dashboard reads require authentication.
 - Tests: 38 unit + 33 integration tests passing.
 - Frontend: React/Vite dashboard implemented; 66 Vitest/RTL tests and 12 Playwright E2E tests pass; lint and production build pass.
-- Demo data: 10 fictional `LA Demo ...` leads exist in the trial portal, assigned to the admin only.
-- The outbound webhook still points at a closed quick-tunnel URL; recreate it with the deployed URL.
+- Demo data: 16 fictional `LA Demo 01–16` leads exist in the trial portal: 8 assigned to Islam and 8 to Mohamed Nady.
+- The outbound webhook is configured against the deployed API URL and verified.
 
 ## Repo map
 
@@ -109,7 +109,7 @@ Integration tests use Testcontainers PostgreSQL, so Docker Desktop + WSL integra
 - Sync invariants: unique `BitrixId`, upsert, skip older `UpdatedAtUtc`, soft delete via `IsDeleted`, full sync reconciles missing rows.
 - Rate limit is ~2 req/s; the client serializes calls with a 500 ms minimum interval and retries 429/503.
 - Background sync runs every `BITRIX24_SYNC_INTERVAL_MINUTES` (default 5).
-- Temporary `LA Test ...` records were deleted after verification; do not write test records to Bitrix without explicit approval, and never assign them to another employee.
+- Do not create test records or assign demo leads to another employee without explicit approval.
 
 ## Frontend
 
