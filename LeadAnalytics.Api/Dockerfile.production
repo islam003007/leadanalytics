@@ -1,0 +1,39 @@
+FROM node:24-alpine AS web-build
+WORKDIR /web
+
+COPY LeadAnalytics.Web/package.json LeadAnalytics.Web/package-lock.json ./
+RUN npm ci
+
+COPY LeadAnalytics.Web/ ./
+RUN npm run build
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+ARG BUILD_CONFIGURATION=Release
+WORKDIR /src
+
+COPY ["LeadAnalytics.Api/LeadAnalytics.Api.csproj", "LeadAnalytics.Api/"]
+COPY ["LeadAnalytics.Infrastructure/LeadAnalytics.Infrastructure.csproj", "LeadAnalytics.Infrastructure/"]
+COPY ["LeadAnalytics.Application/LeadAnalytics.Application.csproj", "LeadAnalytics.Application/"]
+COPY ["LeadAnalytics.Domain/LeadAnalytics.Domain.csproj", "LeadAnalytics.Domain/"]
+COPY ["LeadAnalytics.SharedKernel/LeadAnalytics.SharedKernel.csproj", "LeadAnalytics.SharedKernel/"]
+RUN --mount=type=cache,target=/root/.nuget/packages dotnet restore "./LeadAnalytics.Api/LeadAnalytics.Api.csproj"
+
+COPY . .
+WORKDIR "/src/LeadAnalytics.Api"
+RUN dotnet build "./LeadAnalytics.Api.csproj" -c $BUILD_CONFIGURATION -o /app/build
+
+FROM build AS publish
+ARG BUILD_CONFIGURATION=Release
+RUN dotnet publish "./LeadAnalytics.Api.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_HTTP_PORTS=10000
+WORKDIR /app
+EXPOSE 10000
+
+COPY --from=publish /app/publish .
+COPY --from=web-build /web/dist ./wwwroot
+
+USER $APP_UID
+ENTRYPOINT ["dotnet", "LeadAnalytics.Api.dll"]

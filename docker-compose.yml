@@ -1,0 +1,70 @@
+services:
+  api:
+    image: ${DOCKER_REGISTRY-}leadanalyticsapi
+    build:
+      context: .
+      dockerfile: LeadAnalytics.Api/Dockerfile
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__Postgres: "Host=db;Port=5432;Database=${DB_NAME};Username=${DB_USER};Password=${DB_PASSWORD}"
+      Bitrix24__Enabled: ${BITRIX24_ENABLED}
+      Bitrix24__WebhookUrl: ${BITRIX24_WEBHOOK_URL}
+      Bitrix24__OutboundToken: ${BITRIX24_OUTBOUND_TOKEN}
+      Bitrix24__PortalUrl: ${BITRIX24_PORTAL_URL}
+      Bitrix24__ApiVersion: ${BITRIX24_API_VERSION}
+      Bitrix24__SyncIntervalMinutes: ${BITRIX24_SYNC_INTERVAL_MINUTES}
+      Admin__Username: ${ADMIN_USERNAME}
+      Admin__Password: ${ADMIN_PASSWORD}
+      Integration__ApiKey: ${INTEGRATION_API_KEY}
+      Analytics__TimeZone: ${ANALYTICS_TIMEZONE}
+      Frontend__AllowedOrigins__0: ${FRONTEND_ALLOWED_ORIGINS}
+      Serilog__WriteTo__1__Name: Seq
+      Serilog__WriteTo__1__Args__serverUrl: "http://seq:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+  db:
+    image: postgres:${POSTGRES_VERSION}
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  seq:
+    image: datalust/seq:${SEQ_VERSION}
+    environment:
+      ACCEPT_EULA: "Y"
+      SEQ_FIRSTRUN_ADMINPASSWORD: ${SEQ_ADMIN_PASSWORD}
+    volumes:
+      - seq-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:80/api"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  db_data:
+    name: lead-analytics-db-data
+
+  seq-data:
+    name: lead-analytics-seq-data

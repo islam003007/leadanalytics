@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="LeadAnalytics.Api/LeadAnalytics.Api.csproj" />
+    <Project Path="LeadAnalytics.Infrastructure/LeadAnalytics.Infrastructure.csproj" />
+    <Project Path="LeadAnalytics.Application/LeadAnalytics.Application.csproj" />
+    <Project Path="LeadAnalytics.Domain/LeadAnalytics.Domain.csproj" />
+    <Project Path="LeadAnalytics.SharedKernel/LeadAnalytics.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="LeadAnalytics.UnitTests/LeadAnalytics.UnitTests.csproj" />
+    <Project Path="LeadAnalytics.IntegrationTests/LeadAnalytics.IntegrationTests.csproj" />
+  </Folder>
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+</Solution>

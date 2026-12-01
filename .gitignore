@@ -1,0 +1,32 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.csproj.user
+
+# Local secrets / per-machine config
+.env
+render.env
+**/appsettings.*.local.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node / frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Test output
+TestResults/
+
+# Generated knowledge graph
+graphify-out/

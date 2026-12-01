@@ -1,0 +1,14 @@
+services:
+  api:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      - "${API_PORT}:8080"
+
+  db:
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
+
+  seq:
+    ports:
+      - "127.0.0.1:${SEQ_PORT}:80"

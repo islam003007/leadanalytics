@@ -1,0 +1,15 @@
+namespace LeadAnalytics.SharedKernel;
+
+public record Error(string Code, string Description, ErrorType Type)
+{
+    public const string NullValueCode = "General.Null";
+
+    public static readonly Error None = new(string.Empty, string.Empty, ErrorType.Problem);
+
+    public static readonly Error NullValue = new(NullValueCode, "Null value was provided", ErrorType.Problem);
+
+    public static Error Problem(string code, string description) => new(code, description, ErrorType.Problem);
+    public static Error NotFound(string code, string description) => new(code, description, ErrorType.NotFound);
+    public static Error Conflict(string code, string description) => new(code, description, ErrorType.Conflict);
+    public static Error Forbidden(string code, string description) => new(code, description, ErrorType.Forbidden);
+}
