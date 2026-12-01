@@ -1,13 +1,10 @@
-using LeadAnalytics.Application.Errors;
-using LeadAnalytics.SharedKernel;
-
 namespace LeadAnalytics.Application.Features.Dashboard.Common;
 
 public static class DateRangeResolver
 {
-    private const int MaxCustomRangeDays = 731;
+    public const int MaxCustomRangeDays = 731;
 
-    public static Result<DateRange> Resolve(
+    public static DateRange Resolve(
         DashboardPeriod period,
         DateOnly? from,
         DateOnly? to,
@@ -65,36 +62,22 @@ public static class DateRangeResolver
 
             case DashboardPeriod.Custom:
                 {
-                    if (from is null || to is null || from > to)
-                        return Result.Failure<DateRange>(DashboardErrors.InvalidCustomRange());
-
-                    var days = to.Value.DayNumber - from.Value.DayNumber + 1;
-                    if (days > MaxCustomRangeDays)
-                        return Result.Failure<DateRange>(DashboardErrors.RangeTooLarge(MaxCustomRangeDays));
-
-                    fromDate = from.Value;
-                    toDateExclusive = to.Value.AddDays(1);
-                    previousFromDate = fromDate.AddDays(-days);
+                    fromDate = from!.Value;
+                    toDateExclusive = to!.Value.AddDays(1);
+                    previousFromDate = fromDate.AddDays(-(to.Value.DayNumber - fromDate.DayNumber + 1));
                     previousToDate = fromDate;
                     break;
                 }
 
             default:
-                return Result.Failure<DateRange>(DashboardErrors.InvalidPeriod(period.ToString()));
+                throw new ArgumentOutOfRangeException(nameof(period), period, "Unsupported dashboard period.");
         }
 
-        var fromUtc = ToUtcStart(fromDate, timeZone);
-        var toUtc = ToUtcStart(toDateExclusive, timeZone);
-
-        if (toUtc <= fromUtc)
-            return Result.Failure<DateRange>(DashboardErrors.InvalidCustomRange());
-
         return new DateRange(
-            fromUtc,
-            toUtc,
+            ToUtcStart(fromDate, timeZone),
+            ToUtcStart(toDateExclusive, timeZone),
             fromDate,
             toDateExclusive.AddDays(-1),
-            period,
             ToUtcStart(previousFromDate, timeZone),
             ToUtcStart(previousToDate, timeZone));
     }

@@ -27,7 +27,7 @@ namespace LeadAnalytics.Infrastructure.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("integer");
 
-                    b.Property<DateTimeOffset?>("LastAttemptAtUtc")
+                    b.Property<DateTime?>("LastAttemptAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("LastError")
@@ -37,10 +37,10 @@ namespace LeadAnalytics.Infrastructure.Migrations
                     b.Property<int>("LastFetchedCount")
                         .HasColumnType("integer");
 
-                    b.Property<DateTimeOffset?>("LastFullSyncAtUtc")
+                    b.Property<DateTime?>("LastFullSyncAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset?>("LastSuccessfulSyncAtUtc")
+                    b.Property<DateTime?>("LastSuccessfulSyncAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
@@ -64,10 +64,10 @@ namespace LeadAnalytics.Infrastructure.Migrations
                     b.Property<long>("BitrixId")
                         .HasColumnType("bigint");
 
-                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                    b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset?>("DeletedAtUtc")
+                    b.Property<DateTime?>("DeletedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Email")
@@ -107,7 +107,7 @@ namespace LeadAnalytics.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
-                    b.Property<DateTimeOffset>("SyncedAtUtc")
+                    b.Property<DateTime>("SyncedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Title")
@@ -115,7 +115,7 @@ namespace LeadAnalytics.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
-                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                    b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");

@@ -8,7 +8,7 @@ Bitrix24 lead analytics assessment. This repository contains the **backend/API**
 - Backend: working end-to-end against the real `.ae` Bitrix24 trial portal (REST 3.0 after enabling Classic CRM).
 - Sync: full import, incremental polling, manual sync, webhook endpoint, soft deletes.
 - Auth: single-admin cookie login; all dashboard reads require authentication.
-- Tests: 36 unit + 33 integration tests passing.
+- Tests: 38 unit + 33 integration tests passing.
 - Frontend: React/Vite dashboard implemented; 66 Vitest/RTL tests and 12 Playwright E2E tests pass; lint and production build pass.
 - Production: `Dockerfile.production` builds the SPA into the API image; `render.yaml` + `render.env.example` are ready for Render/Neon.
 - Demo data: 10 fictional `LA Demo ...` leads exist in the trial portal, assigned to the admin only.

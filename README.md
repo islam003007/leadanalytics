@@ -305,7 +305,7 @@ npm run build
 - Browser E2E uses Playwright: 12 tests covering login, invalid login, logout, dashboard metrics and
   periods, custom range, refresh, admin sync, lead search/filter/sort/pagination, leads refresh,
   details, and mobile layout.
-- Current suite: **36 unit + 33 integration + 66 frontend + 12 E2E tests**. Frontend coverage is
+- Current suite: **38 unit + 33 integration + 66 frontend + 12 E2E tests**. Frontend coverage is
   enforced at 75% statements/lines, 70% branches/functions; current coverage is 92.4% statements / 93.0% lines.
 
 ## Frontend

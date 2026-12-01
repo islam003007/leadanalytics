@@ -12,7 +12,6 @@ public class TrendBucketBuilderTests
             new DateTime(2026, 11, 4, 0, 0, 0, DateTimeKind.Utc),
             new DateOnly(2026, 11, 1),
             new DateOnly(2026, 11, 3),
-            DashboardPeriod.Custom,
             new DateTime(2026, 10, 29, 0, 0, 0, DateTimeKind.Utc),
             new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc));
 
@@ -39,7 +38,6 @@ public class TrendBucketBuilderTests
             new DateTime(2026, 10, 31, 22, 0, 0, DateTimeKind.Utc),
             new DateOnly(2026, 10, 1),
             new DateOnly(2026, 10, 31),
-            DashboardPeriod.LastMonth,
             new DateTime(2026, 8, 31, 21, 0, 0, DateTimeKind.Utc),
             new DateTime(2026, 9, 30, 21, 0, 0, DateTimeKind.Utc));
 
@@ -55,7 +53,6 @@ public class TrendBucketBuilderTests
             new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc),
             new DateOnly(2026, 11, 30),
             new DateOnly(2026, 11, 30),
-            DashboardPeriod.Today,
             new DateTime(2026, 11, 29, 0, 0, 0, DateTimeKind.Utc),
             new DateTime(2026, 11, 30, 0, 0, 0, DateTimeKind.Utc));
 

@@ -7,6 +7,7 @@ using LeadAnalytics.Domain.Constants;
 using LeadAnalytics.Domain.Errors;
 using LeadAnalytics.Domain.Integrations;
 using LeadAnalytics.SharedKernel;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -14,6 +15,15 @@ using Microsoft.Extensions.Options;
 namespace LeadAnalytics.Application.Features.Integrations.Bitrix24;
 
 public record SyncLeadsCommand(SyncMode Mode) : ICommand<SyncLeadsResponse>;
+
+internal class SyncLeadsCommandValidator : AbstractValidator<SyncLeadsCommand>
+{
+    public SyncLeadsCommandValidator()
+    {
+        RuleFor(x => x.Mode)
+            .IsInEnum();
+    }
+}
 
 public record SyncLeadsResponse(
     int Fetched,

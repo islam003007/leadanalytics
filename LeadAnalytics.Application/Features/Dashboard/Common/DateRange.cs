@@ -5,6 +5,5 @@ public record DateRange(
     DateTime ToUtc,
     DateOnly FromLocalDate,
     DateOnly ToLocalDate,
-    DashboardPeriod Period,
     DateTime PreviousFromUtc,
     DateTime PreviousToUtc);
