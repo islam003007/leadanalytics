@@ -89,14 +89,14 @@ export function LeadsPage() {
   const leadsQuery = useQuery({
     queryKey: ['leads', query],
     queryFn: () => api.leads(query),
-    refetchInterval: 30_000,
+    refetchInterval: 10_000,
   })
 
   const filtersQuery = useQuery({
     queryKey: ['lead-filter-options'],
     queryFn: api.filterOptions,
     retry: false,
-    refetchInterval: 30_000,
+    refetchInterval: 10_000,
   })
 
   const data = leadsQuery.data

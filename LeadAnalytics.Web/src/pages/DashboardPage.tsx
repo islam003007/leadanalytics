@@ -37,7 +37,7 @@ export function DashboardPage() {
     queryKey: ['dashboard', period, from, to],
     queryFn: () => api.dashboard(period, from, to),
     enabled: !customInvalid,
-    refetchInterval: 30_000,
+    refetchInterval: 10_000,
   })
 
   function updateRange(nextPeriod: DashboardPeriod, nextFrom?: string, nextTo?: string) {
